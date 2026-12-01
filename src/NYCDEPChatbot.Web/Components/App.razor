@@ -1,0 +1,40 @@
+@using System.Security.Cryptography
+@using System.Text
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NYC DEP AI Assistant - an informational demo that answers questions using the official NYC DEP website." />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["NYCDEPChatbot.Web.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" EndUserKey="@endUserKey" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["js/chat.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string endUserKey = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        // Opaque per-client key for backend rate limiting. The raw IP address never leaves this server.
+        var ip = HttpContext?.Connection.RemoteIpAddress?.ToString() ?? Guid.NewGuid().ToString();
+        var day = DateTime.UtcNow.ToString("yyyyMMdd");
+        endUserKey = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{ip}|{day}|nycdep")))[..32];
+    }
+}

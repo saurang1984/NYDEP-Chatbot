@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>NYCDEPChatbot.Api</RootNamespace>
+    <UserSecretsId>nycdep-chatbot-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Identity.Web" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NYCDEPChatbot.Core\NYCDEPChatbot.Core.csproj" />
+    <ProjectReference Include="..\NYCDEPChatbot.Ingestion\NYCDEPChatbot.Ingestion.csproj" />
+    <ProjectReference Include="..\NYCDEPChatbot.Infrastructure\NYCDEPChatbot.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NYCDEPChatbot.IntegrationTests" />
+  </ItemGroup>
+</Project>

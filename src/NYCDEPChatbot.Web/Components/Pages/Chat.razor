@@ -1,0 +1,243 @@
+@page "/"
+@using NYCDEPChatbot.Core.Models
+@using NYCDEPChatbot.Web.Services
+@inject ChatApiClient Api
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>NYC DEP AI Assistant</PageTitle>
+
+<section class="chat" aria-label="Chat with NYC DEP AI Assistant">
+    <div class="chat-toolbar">
+        <label class="lang-select">
+            <span>Response language</span>
+            <select @bind="selectedLanguage" aria-label="Response language">
+                @foreach (var (langCode, label) in Languages)
+                {
+                    <option value="@langCode">@label</option>
+                }
+            </select>
+        </label>
+        <button type="button" class="btn btn-secondary" @onclick="NewConversationAsync" disabled="@isSending">
+            <span aria-hidden="true">＋</span> New conversation
+        </button>
+    </div>
+
+    <div class="chat-log" role="log" aria-live="polite" aria-relevant="additions" @ref="logElement" tabindex="0">
+        <div class="msg msg--assistant">
+            <div class="bubble">
+                <p>@WelcomeMessage</p>
+            </div>
+        </div>
+
+        @if (messages.Count == 0)
+        {
+            <div class="suggestions" aria-label="Suggested questions">
+                @foreach (var q in SuggestedQuestions)
+                {
+                    <button type="button" class="chip" @onclick="() => SendAsync(q)" disabled="@isSending">@q</button>
+                }
+            </div>
+        }
+
+        @foreach (var m in messages)
+        {
+            <div class="msg @(m.IsUser ? "msg--user" : "msg--assistant") @StatusClass(m)" dir="@(m.IsRtl ? "rtl" : "auto")" lang="@m.Language">
+                <div class="bubble">
+                    @if (!m.IsUser && m.Status is ChatResponseStatus.OutOfScope or ChatResponseStatus.InsufficientEvidence or ChatResponseStatus.Error)
+                    {
+                        <span class="badge">@StatusLabel(m.Status)</span>
+                    }
+                    <p class="text">@m.Text</p>
+
+                    @if (m.Citations.Count > 0)
+                    {
+                        <div class="citations" dir="ltr" lang="en">
+                            <h2 class="citations__title">Sources</h2>
+                            <ol>
+                                @foreach (var c in m.Citations)
+                                {
+                                    <li>
+                                        <a href="@c.Url" target="_blank" rel="noopener noreferrer">@c.Title</a>
+                                        @if (!string.IsNullOrWhiteSpace(c.Section))
+                                        {
+                                            <span class="citation-section"> · @c.Section</span>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (isSending)
+        {
+            <div class="msg msg--assistant" aria-label="Assistant is typing">
+                <div class="bubble typing"><span></span><span></span><span></span><span class="visually-hidden">Searching the NYC DEP website…</span></div>
+            </div>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert" role="alert">@errorMessage</div>
+    }
+
+    <form class="composer" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+        <label for="chat-input" class="visually-hidden">Your question</label>
+        <input id="chat-input" @ref="inputElement" @bind="draft" @bind:event="oninput" dir="auto" autocomplete="off"
+               maxlength="@MaxLength" placeholder="Ask about drinking water, water bills, wastewater…" disabled="@isSending" />
+        <button type="submit" class="btn btn-primary" disabled="@(isSending || string.IsNullOrWhiteSpace(draft))">Send</button>
+    </form>
+    <p class="hint">@(draft?.Length ?? 0)/@MaxLength · Press Enter to send</p>
+</section>
+
+@code {
+    private const int MaxLength = 1000;
+
+    private const string WelcomeMessage = "Welcome to NYC DEP AI Assistant! Ask me anything about NYC drinking water, water bills, wastewater, environmental protection programs, and other DEP services. You can ask your question in any supported language.";
+
+    private static readonly string[] SuggestedQuestions =
+    [
+        "How can I pay my NYC water bill?",
+        "Is NYC tap water safe to drink?",
+        "How do I report a water-related issue?",
+        "What programs does NYC DEP offer?",
+        "How can I find information about wastewater treatment?",
+    ];
+
+    private static readonly (string Code, string Label)[] Languages =
+    [
+        ("auto", "Automatic (same as question)"), ("en", "English"), ("es", "Español"), ("zh", "中文"), ("ar", "العربية"),
+        ("hi", "हिन्दी"), ("gu", "ગુજરાતી"), ("bn", "বাংলা"), ("ur", "اردو"), ("fr", "Français"), ("ru", "Русский"), ("ko", "한국어"),
+    ];
+
+    [CascadingParameter(Name = "EndUserKey")]
+    public string EndUserKey { get; set; } = string.Empty;
+
+    private readonly List<ChatMessage> messages = [];
+    private readonly CancellationTokenSource disposeCts = new();
+    private ElementReference logElement;
+    private ElementReference inputElement;
+    private string? conversationId;
+    private string? draft;
+    private string selectedLanguage = "auto";
+    private bool isSending;
+    private string? errorMessage;
+    private bool scrollPending;
+
+    private Task SubmitAsync() => SendAsync(draft);
+
+    private async Task SendAsync(string? text)
+    {
+        text = text?.Trim();
+        if (isSending || string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        errorMessage = null;
+        isSending = true;
+        draft = string.Empty;
+        messages.Add(ChatMessage.User(text));
+        scrollPending = true;
+        StateHasChanged();
+
+        var key = string.IsNullOrEmpty(EndUserKey) ? "anonymous" : EndUserKey;
+        var result = await Api.SendAsync(new ChatRequest
+        {
+            Message = text,
+            ConversationId = conversationId,
+            PreferredLanguage = selectedLanguage,
+        }, key, disposeCts.Token);
+
+        if (result.Response is { } response)
+        {
+            conversationId = response.ConversationId;
+            messages.Add(ChatMessage.Assistant(response));
+        }
+        else
+        {
+            errorMessage = result.ErrorMessage;
+        }
+
+        isSending = false;
+        scrollPending = true;
+        StateHasChanged();
+        await FocusInputAsync();
+    }
+
+    private async Task NewConversationAsync()
+    {
+        messages.Clear();
+        errorMessage = null;
+        conversationId = await Api.NewConversationAsync(disposeCts.Token);
+        await FocusInputAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (scrollPending)
+        {
+            scrollPending = false;
+            try
+            {
+                await JS.InvokeVoidAsync("nycdepChat.scrollToBottom", logElement);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+
+    private async Task FocusInputAsync()
+    {
+        try
+        {
+            await inputElement.FocusAsync();
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or InvalidOperationException)
+        {
+        }
+    }
+
+    private static string StatusClass(ChatMessage m) => m.Status switch
+    {
+        ChatResponseStatus.OutOfScope => "msg--refusal",
+        ChatResponseStatus.InsufficientEvidence => "msg--insufficient",
+        ChatResponseStatus.Error => "msg--error",
+        _ => string.Empty,
+    };
+
+    private static string StatusLabel(ChatResponseStatus? status) => status switch
+    {
+        ChatResponseStatus.OutOfScope => "Outside NYC DEP topics",
+        ChatResponseStatus.InsufficientEvidence => "Not verified on nyc.gov/dep",
+        ChatResponseStatus.Error => "Error",
+        _ => string.Empty,
+    };
+
+    public void Dispose()
+    {
+        disposeCts.Cancel();
+        disposeCts.Dispose();
+    }
+
+    private sealed record ChatMessage(bool IsUser, string Text, ChatResponseStatus? Status, string Language, bool IsRtl, IReadOnlyList<Citation> Citations)
+    {
+        public static ChatMessage User(string text) => new(true, text, null, "", false, []);
+
+        public static ChatMessage Assistant(ChatResponse r) => new(
+            false,
+            r.Answer,
+            r.Status,
+            r.Language,
+            r.IsRightToLeft,
+            // Defence in depth: only render https links on nyc.gov.
+            r.Citations.Where(c => Uri.TryCreate(c.Url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps &&
+                                   (u.Host.Equals("www.nyc.gov", StringComparison.OrdinalIgnoreCase) || u.Host.Equals("nyc.gov", StringComparison.OrdinalIgnoreCase)))
+                       .ToList());
+    }
+}

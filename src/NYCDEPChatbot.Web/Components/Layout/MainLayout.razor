@@ -1,0 +1,33 @@
+@inherits LayoutComponentBase
+
+<a class="skip-link" href="#chat-input">Skip to chat input</a>
+
+<header class="app-header">
+    <div class="app-header__inner">
+        <div class="brand" aria-hidden="true">💧</div>
+        <div>
+            <h1 class="app-title">NYC DEP AI Assistant</h1>
+            <p class="app-subtitle">Ask questions about NYC environmental protection services in your preferred language.</p>
+        </div>
+    </div>
+</header>
+
+<main class="app-main">
+    @Body
+</main>
+
+<footer class="app-footer" role="contentinfo">
+    <p>
+        <strong>Informational demonstration only.</strong>
+        This assistant is not operated by the NYC Department of Environmental Protection and is not official customer support.
+        Answers are generated from publicly available content on
+        <a href="https://www.nyc.gov/site/dep/index.page" target="_blank" rel="noopener noreferrer">nyc.gov/dep</a>
+        and may be incomplete — always confirm on the official website. Do not enter account numbers, payment details, or other personal information.
+    </p>
+</footer>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

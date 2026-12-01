@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>NYCDEPChatbot.Infrastructure</RootNamespace>
+    <!-- The OpenAI Responses API surface used by Foundry prompt agents is marked experimental in the OpenAI SDK. -->
+    <NoWarn>$(NoWarn);OPENAI001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Azure.AI.Projects" />
+    <PackageReference Include="Azure.AI.Extensions.OpenAI" />
+    <PackageReference Include="Azure.Search.Documents" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NYCDEPChatbot.Core\NYCDEPChatbot.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NYCDEPChatbot.UnitTests" />
+  </ItemGroup>
+</Project>

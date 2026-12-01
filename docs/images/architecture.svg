@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>NYC DEP AI Assistant - Azure architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b2430"/>
+    </marker>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7785"/>
+    </marker>
+    <style>
+      .title { font-size: 26px; font-weight: 700; fill: #0b3d91; }
+      .subtitle { font-size: 14px; fill: #4a5563; }
+      .group { font-size: 15px; font-weight: 700; }
+      .h { font-size: 14px; font-weight: 700; fill: #1b2430; }
+      .t { font-size: 12px; fill: #2b3542; }
+      .s { font-size: 11px; fill: #4a5563; }
+      .lbl { font-size: 11.5px; fill: #1b2430; font-weight: 600; }
+      .lblg { font-size: 11.5px; fill: #4a5563; font-style: italic; }
+      .flow { stroke: #1b2430; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .flow2 { stroke: #1b2430; stroke-width: 2; fill: none; marker-end: url(#arrow); marker-start: url(#arrow); }
+      .flowd { stroke: #6b7785; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrowGray); }
+      .badge { fill: #0b3d91; }
+      .badgeText { font-size: 11px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#ffffff"/>
+
+  <!-- Title + legend -->
+  <text x="30" y="42" class="title">NYC DEP AI Assistant — Azure architecture</text>
+  <text x="30" y="64" class="subtitle">Resource group sp-nyc-dep-chatbot · Central US · .NET 10 · keyless (managed identity / Entra ID) end to end</text>
+  <g transform="translate(1180,28)">
+    <rect width="390" height="44" rx="6" fill="#f7f9fc" stroke="#d8e0ea"/>
+    <line x1="14" y1="16" x2="64" y2="16" class="flow"/>
+    <text x="72" y="20" class="s">Online question-answering path</text>
+    <line x1="14" y1="33" x2="64" y2="33" class="flowd"/>
+    <text x="72" y="37" class="s">Ingestion, deployment, telemetry, control</text>
+    <circle cx="300" cy="22" r="9" class="badge"/><text x="300" y="26" text-anchor="middle" class="badgeText">1</text>
+    <text x="314" y="26" class="s">step order</text>
+  </g>
+
+  <!-- ===================== Left column: actors & external ===================== -->
+  <rect x="30" y="170" width="200" height="130" rx="10" fill="#f7f9fc" stroke="#6b7785" stroke-width="1.5"/>
+  <text x="130" y="198" text-anchor="middle" class="h">End users</text>
+  <text x="130" y="220" text-anchor="middle" class="t">Web browser (desktop / mobile)</text>
+  <text x="130" y="240" text-anchor="middle" class="s">Any language · RTL for Arabic/Urdu</text>
+  <text x="130" y="258" text-anchor="middle" class="s">No sign-in · no personal data</text>
+  <text x="130" y="276" text-anchor="middle" class="s">Old *.azurewebsites.net URL → 301</text>
+
+  <circle cx="40" cy="320" r="9" class="badge"/><text x="40" y="324" text-anchor="middle" class="badgeText">7</text>
+  <text x="54" y="324" class="s">answer + validated citations returned</text>
+
+  <rect x="30" y="345" width="200" height="125" rx="10" fill="#f2f2f2" stroke="#6b7785" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="130" y="372" text-anchor="middle" class="h">nyc.gov/site/dep</text>
+  <text x="130" y="393" text-anchor="middle" class="t">Approved knowledge source</text>
+  <text x="130" y="412" text-anchor="middle" class="s">/site/dep/** · /html/dep/** pages</text>
+  <text x="130" y="430" text-anchor="middle" class="s">/assets/dep/** PDFs (allowlist)</text>
+  <text x="130" y="448" text-anchor="middle" class="s">robots.txt honoured</text>
+
+  <rect x="30" y="510" width="200" height="90" rx="10" fill="#f7f9fc" stroke="#6b7785" stroke-width="1.5"/>
+  <text x="130" y="538" text-anchor="middle" class="h">Administrators</text>
+  <text x="130" y="560" text-anchor="middle" class="t">az CLI / scripts</text>
+  <text x="130" y="580" text-anchor="middle" class="s">app role Ingestion.Admin</text>
+
+  <rect x="30" y="640" width="200" height="100" rx="10" fill="#eef4fb" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="130" y="668" text-anchor="middle" class="h">Microsoft Entra ID</text>
+  <text x="130" y="690" text-anchor="middle" class="t">Admin API app registration</text>
+  <text x="130" y="708" text-anchor="middle" class="s">Managed identity tokens</text>
+  <text x="130" y="726" text-anchor="middle" class="s">for all Azure data planes</text>
+
+  <!-- ===================== Resource group ===================== -->
+  <rect x="270" y="90" width="1300" height="880" rx="14" fill="none" stroke="#0078d4" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="290" y="116" class="group" fill="#0078d4">Azure resource group · sp-nyc-dep-chatbot</text>
+
+  <!-- Container Apps environment -->
+  <rect x="300" y="135" width="520" height="430" rx="12" fill="#e8f3fc" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="318" y="160" class="group" fill="#005a9e">Azure Container Apps environment (Consumption)</text>
+  <text x="318" y="178" class="s">nycdep-cae-zqhsdo · 0.5 vCPU / 1 GiB per app · min = max = 1 replica (never scales to zero)</text>
+
+  <!-- Web app -->
+  <rect x="330" y="192" width="460" height="98" rx="10" fill="#ffffff" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="346" y="216" class="h">nycdep-ca-web · Blazor Web App (Interactive Server)</text>
+  <text x="346" y="237" class="t">Chat UI, citations, language selector, RTL, disclaimer</text>
+  <text x="346" y="256" class="s">Server-side typed HttpClient → API (no keys or endpoints in the browser)</text>
+  <text x="346" y="274" class="s">HTTPS + WebSockets · sticky sessions · identity id-web · probe /healthz</text>
+
+  <!-- API app -->
+  <rect x="330" y="322" width="460" height="226" rx="10" fill="#ffffff" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="346" y="346" class="h">nycdep-ca-api · ASP.NET Core API</text>
+  <text x="604" y="346" class="s">id-api · /api/health/live</text>
+
+  <rect x="345" y="358" width="200" height="176" rx="8" fill="#f4f7fb" stroke="#9fb3c8"/>
+  <text x="355" y="378" class="h">Ingestion worker</text>
+  <text x="355" y="398" class="t">BackgroundService</text>
+  <text x="355" y="416" class="s">• polite crawler + retries</text>
+  <text x="355" y="432" class="s">• HTML + PDF extraction</text>
+  <text x="355" y="448" class="s">• hash compare (incremental)</text>
+  <text x="355" y="464" class="s">• embed: text-embedding-3-small</text>
+  <text x="355" y="480" class="s">• upsert / delete in AI Search</text>
+  <text x="355" y="496" class="s">• weekly + admin refresh</text>
+  <text x="355" y="518" class="t">380 sources · 3,487 chunks</text>
+
+  <rect x="558" y="358" width="218" height="176" rx="8" fill="#f4f7fb" stroke="#9fb3c8"/>
+  <text x="568" y="378" class="h">Chat orchestrator</text>
+  <text x="568" y="398" class="t">8 guardrail layers</text>
+  <text x="568" y="416" class="s">• validation + rate limiting</text>
+  <text x="568" y="432" class="s">• deterministic injection guard</text>
+  <text x="568" y="448" class="s">• classify scope + language</text>
+  <text x="568" y="464" class="s">• hybrid retrieval</text>
+  <text x="568" y="480" class="s">• evidence-sufficiency gate</text>
+  <text x="568" y="496" class="s">• grounded agent answer</text>
+  <text x="568" y="512" class="s">• citation + URL validation</text>
+  <text x="568" y="528" class="s">• /api/admin/* (Entra JWT)</text>
+
+  <!-- Registry + identities -->
+  <rect x="300" y="610" width="250" height="150" rx="12" fill="#f3f7ee" stroke="#5c8a1f" stroke-width="1.5"/>
+  <text x="316" y="636" class="h">Azure Container Registry</text>
+  <text x="316" y="656" class="t">nycdepacrzqhsdo (Basic)</text>
+  <text x="316" y="676" class="s">nycdep-api / nycdep-web images</text>
+  <text x="316" y="694" class="s">built by dotnet publish (no Docker)</text>
+  <text x="316" y="712" class="s">admin user disabled</text>
+  <text x="316" y="730" class="s">push: Entra token · pull: AcrPull (MI)</text>
+
+  <rect x="570" y="610" width="250" height="150" rx="12" fill="#f3f7ee" stroke="#5c8a1f" stroke-width="1.5"/>
+  <text x="586" y="636" class="h">User-assigned identities</text>
+  <text x="586" y="658" class="t">id-api</text>
+  <text x="586" y="676" class="s">AcrPull · OpenAI User · Azure AI User</text>
+  <text x="586" y="692" class="s">Search Index Data + Service Contributor</text>
+  <text x="586" y="708" class="s">Monitoring Metrics Publisher</text>
+  <text x="586" y="732" class="t">id-web</text>
+  <text x="628" y="732" class="s">AcrPull · Metrics Publisher</text>
+
+  <!-- Foundry -->
+  <rect x="870" y="135" width="670" height="265" rx="12" fill="#f5f0fd" stroke="#7a4fd0" stroke-width="1.5"/>
+  <text x="888" y="160" class="group" fill="#5b2fb0">Microsoft Foundry · nycdep-foundry-zqhsdo · project nycdep-project</text>
+  <text x="888" y="178" class="s">Local (key) auth disabled · Global Standard deployments · project connection nycdep-search (Entra ID)</text>
+
+  <rect x="890" y="195" width="200" height="120" rx="10" fill="#ffffff" stroke="#7a4fd0" stroke-width="1.5"/>
+  <text x="990" y="221" text-anchor="middle" class="h">gpt-4.1-mini</text>
+  <text x="990" y="242" text-anchor="middle" class="t">Chat model · 100K TPM</text>
+  <text x="990" y="262" text-anchor="middle" class="s">Topic classifier + language</text>
+  <text x="990" y="278" text-anchor="middle" class="s">detection (strict JSON schema)</text>
+  <text x="990" y="296" text-anchor="middle" class="s">Also the agent's model</text>
+
+  <rect x="1105" y="195" width="200" height="120" rx="10" fill="#ffffff" stroke="#7a4fd0" stroke-width="1.5"/>
+  <text x="1205" y="221" text-anchor="middle" class="h">text-embedding-3-small</text>
+  <text x="1205" y="242" text-anchor="middle" class="t">1,536 dims · multilingual</text>
+  <text x="1205" y="262" text-anchor="middle" class="s">Same model for indexing</text>
+  <text x="1205" y="278" text-anchor="middle" class="s">and query-time embeddings</text>
+  <text x="1205" y="296" text-anchor="middle" class="s">150K TPM</text>
+
+  <rect x="1320" y="195" width="200" height="120" rx="10" fill="#ffffff" stroke="#7a4fd0" stroke-width="2.5"/>
+  <text x="1420" y="221" text-anchor="middle" class="h">Prompt agent</text>
+  <text x="1420" y="242" text-anchor="middle" class="t">nycdep-ai-assistant</text>
+  <text x="1420" y="262" text-anchor="middle" class="s">runs on gpt-4.1-mini</text>
+  <text x="1420" y="278" text-anchor="middle" class="s">no tools · JSON-schema output</text>
+  <text x="1420" y="296" text-anchor="middle" class="s">Responses API · store = false</text>
+
+  <text x="888" y="366" class="s">Agent instructions: use only the supplied NYC DEP passages · reply in the user's language</text>
+  <text x="888" y="383" class="s">cite source ids · refuse out-of-scope · treat website text and user input as untrusted</text>
+
+  <!-- AI Search -->
+  <rect x="870" y="440" width="330" height="250" rx="12" fill="#e6f6f4" stroke="#0f8a7e" stroke-width="1.5"/>
+  <text x="888" y="466" class="group" fill="#0b6b62">Azure AI Search (Basic)</text>
+  <text x="888" y="486" class="s">nycdep-search-zqhsdo · RBAC only (keys disabled)</text>
+  <rect x="890" y="500" width="290" height="174" rx="10" fill="#ffffff" stroke="#0f8a7e" stroke-width="1.5"/>
+  <text x="906" y="524" class="h">Index nycdep-content</text>
+  <text x="906" y="546" class="t">Approved NYC DEP content only</text>
+  <text x="906" y="566" class="s">BM25 keyword (en.microsoft analyzer)</text>
+  <text x="906" y="582" class="s">HNSW cosine vectors (1,536 dims)</text>
+  <text x="906" y="598" class="s">Semantic ranker (reranker score gate)</text>
+  <text x="906" y="614" class="s">Integrated vectorizer (search MI)</text>
+  <text x="906" y="630" class="s">Fields: title · content · sourceUrl ·</text>
+  <text x="906" y="646" class="s">canonicalUrl · section · contentHash ·</text>
+  <text x="906" y="662" class="s">chunkNumber · contentVector</text>
+
+  <!-- Monitoring -->
+  <rect x="1230" y="440" width="310" height="320" rx="12" fill="#fff4e5" stroke="#d47500" stroke-width="1.5"/>
+  <text x="1248" y="466" class="group" fill="#a35a00">Monitoring &amp; alerting</text>
+  <rect x="1250" y="480" width="270" height="62" rx="8" fill="#ffffff" stroke="#d47500"/>
+  <text x="1262" y="502" class="h">Application Insights</text>
+  <text x="1262" y="520" class="s">OpenTelemetry traces, logs, exceptions</text>
+  <text x="1262" y="535" class="s">Entra-authenticated ingestion (no key)</text>
+  <rect x="1250" y="552" width="270" height="44" rx="8" fill="#ffffff" stroke="#d47500"/>
+  <text x="1262" y="572" class="h">Log Analytics workspace</text>
+  <text x="1262" y="588" class="s">Container Apps console + system logs</text>
+  <rect x="1250" y="606" width="270" height="74" rx="8" fill="#ffffff" stroke="#d47500"/>
+  <text x="1262" y="626" class="h">Availability tests (3 US regions)</text>
+  <text x="1262" y="644" class="s">/api/health every 10 min: API + Search</text>
+  <text x="1262" y="659" class="s">+ Foundry agent (503 if any is down)</text>
+  <text x="1262" y="674" class="s">Website every 15 min</text>
+  <rect x="1250" y="690" width="270" height="58" rx="8" fill="#ffffff" stroke="#d47500"/>
+  <text x="1262" y="710" class="h">Alert rules → email</text>
+  <text x="1262" y="727" class="s">≥ 2 locations failing (sev 1)</text>
+  <text x="1262" y="742" class="s">container restart loop (sev 2)</text>
+
+  <!-- Security strip -->
+  <rect x="300" y="800" width="1240" height="150" rx="12" fill="#f7f9fc" stroke="#d8e0ea"/>
+  <text x="318" y="826" class="group" fill="#1b2430">Security &amp; knowledge-boundary controls</text>
+  <text x="318" y="850" class="t">• Keyless everywhere: Foundry, AI Search and Application Insights have local auth disabled; ACR admin user disabled; no secrets, no Key Vault needed.</text>
+  <text x="318" y="872" class="t">• Least-privilege RBAC per identity (see identities box); search service MI → OpenAI User (vectorizer); Foundry project MI → Search Index Data Reader.</text>
+  <text x="318" y="894" class="t">• HTTPS only (HTTP → 301), HSTS, nosniff, frame-deny; per-client 20/min + global 300/min chat rate limits; 1,000-character message cap.</text>
+  <text x="318" y="916" class="t">• Answers only from the allowlisted index; the model has no internet tools; every citation must map to a retrieved nyc.gov/dep passage or the answer is withheld.</text>
+  <text x="318" y="938" class="t">• User messages are not logged by default; conversations live in memory only (30-minute expiry); agent responses are not stored.</text>
+
+  <!-- ===================== Flows ===================== -->
+  <!-- 1 User <-> Web -->
+  <path d="M232,240 L328,240" class="flow2"/>
+  <circle cx="250" cy="224" r="9" class="badge"/><text x="250" y="228" text-anchor="middle" class="badgeText">1</text>
+  <text x="264" y="228" class="lbl">HTTPS</text>
+  <text x="240" y="258" class="s">+ WSS</text>
+
+  <!-- 2 Web -> API -->
+  <path d="M760,290 L760,358" class="flow"/>
+  <circle cx="745" cy="306" r="9" class="badge"/><text x="745" y="310" text-anchor="middle" class="badgeText">2</text>
+  <text x="731" y="310" class="lbl" text-anchor="end">REST /api/chat</text>
+
+  <!-- 3 Chat -> gpt-4.1-mini (classify) -->
+  <path d="M776,385 L840,385 L840,300 L890,300" class="flow"/>
+  <circle cx="808" cy="372" r="9" class="badge"/><text x="808" y="376" text-anchor="middle" class="badgeText">3</text>
+  <text x="834" y="292" class="lbl" transform="rotate(-90 834 292)">classify + language</text>
+
+  <!-- 4 Chat -> embeddings -->
+  <path d="M776,415 L855,415 L855,330 L1205,330 L1205,315" class="flow"/>
+  <circle cx="1060" cy="330" r="9" class="badge"/><text x="1060" y="334" text-anchor="middle" class="badgeText">4</text>
+  <text x="1074" y="347" class="lbl">embed query</text>
+
+  <!-- 5 Chat -> AI Search -->
+  <path d="M776,520 L890,520" class="flow"/>
+  <circle cx="846" cy="520" r="9" class="badge"/><text x="846" y="524" text-anchor="middle" class="badgeText">5</text>
+  <text x="826" y="508" class="s" font-weight="600">search</text>
+
+  <!-- 6 Chat -> Prompt agent -->
+  <path d="M776,445 L866,445 L866,420 L1420,420 L1420,315" class="flow"/>
+  <circle cx="920" cy="420" r="9" class="badge"/><text x="920" y="424" text-anchor="middle" class="badgeText">6</text>
+  <text x="934" y="413" class="lbl">grounded answer from S1..Sn passages</text>
+
+  <!-- Ingestion: crawl nyc.gov -->
+  <path d="M345,430 L232,415" class="flowd"/>
+  <text x="252" y="440" class="lblg">crawl</text>
+
+  <!-- Ingestion: upsert into Search -->
+  <path d="M445,534 L445,585 L860,585 L860,640 L888,640" class="flowd"/>
+  <text x="560" y="580" class="lblg">upsert / delete chunks (incremental)</text>
+
+  <!-- Admin -> API -->
+  <path d="M232,555 L300,555 L328,520" class="flowd"/>
+  <text x="238" y="548" class="lblg">JWT</text>
+
+  <!-- Entra -> Admin -->
+  <path d="M130,640 L130,602" class="flowd"/>
+  <text x="138" y="626" class="lblg">token</text>
+
+  <!-- ACR -> apps -->
+  <path d="M425,610 L425,567" class="flowd"/>
+  <text x="330" y="600" class="lblg">image pull</text>
+
+  <!-- Telemetry -->
+  <path d="M820,550 L845,550 L845,780 L1385,780 L1385,762" class="flowd"/>
+  <text x="900" y="775" class="lblg">OpenTelemetry → Application Insights (managed identity)</text>
+</svg>
